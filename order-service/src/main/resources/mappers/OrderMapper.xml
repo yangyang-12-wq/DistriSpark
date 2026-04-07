@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.flashsale.orderservice.mapper.OrderMapper">
+
+    <resultMap id="orderResultMap" type="com.flashsale.orderservice.domain.Order">
+        <id property="orderId" column="order_id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="userId" column="user_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="activityId" column="activity_id"/>
+        <result property="quantity" column="quantity"/>
+        <result property="orderAmount" column="order_amount"/>
+        <result property="orderStatus" column="order_status"/>
+        <result property="statusReason" column="status_reason"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.flashsale.orderservice.domain.Order">
+        INSERT INTO orders (
+            order_id,
+            order_no,
+            user_id,
+            product_id,
+            activity_id,
+            quantity,
+            order_amount,
+            order_status,
+            status_reason,
+            create_time,
+            update_time
+        ) VALUES (
+            #{orderId},
+            #{orderNo},
+            #{userId},
+            #{productId},
+            #{activityId},
+            #{quantity},
+            #{orderAmount},
+            #{orderStatus},
+            #{statusReason},
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+    <select id="findByOrderId" resultMap="orderResultMap">
+        SELECT
+            order_id,
+            order_no,
+            user_id,
+            product_id,
+            activity_id,
+            quantity,
+            order_amount,
+            order_status,
+            status_reason,
+            create_time,
+            update_time
+        FROM orders
+        WHERE order_id = #{orderId}
+        LIMIT 1
+    </select>
+
+    <select id="findByUserIdAndProductIdAndActivityId" resultMap="orderResultMap">
+        SELECT
+            order_id,
+            order_no,
+            user_id,
+            product_id,
+            activity_id,
+            quantity,
+            order_amount,
+            order_status,
+            status_reason,
+            create_time,
+            update_time
+        FROM orders
+        WHERE user_id = #{userId}
+          AND product_id = #{productId}
+          AND activity_id = #{activityId}
+        LIMIT 1
+    </select>
+
+    <select id="findByUserId" resultMap="orderResultMap">
+        SELECT
+            order_id,
+            order_no,
+            user_id,
+            product_id,
+            activity_id,
+            quantity,
+            order_amount,
+            order_status,
+            status_reason,
+            create_time,
+            update_time
+        FROM orders
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC, order_id DESC
+    </select>
+
+    <update id="updateStatusIfCurrentIn">
+        UPDATE orders
+        SET
+            order_status = #{nextStatus},
+            status_reason = #{statusReason},
+            update_time = NOW()
+        WHERE order_id = #{orderId}
+          AND order_status IN
+          <foreach item="status" collection="currentStatuses" open="(" separator="," close=")">
+              #{status}
+          </foreach>
+    </update>
+</mapper>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.flashsale.productservice.mapper.ProductMapper">
+
+    <resultMap id="ProductResultMap" type="com.flashsale.productservice.domain.Product">
+        <id column="product_id" property="productId"/>
+        <result column="product_name" property="productName"/>
+        <result column="description" property="description"/>
+        <result column="price" property="price"/>
+        <result column="seckill_price" property="seckillPrice"/>
+        <result column="status" property="status"/>
+        <result column="activity_id" property="activityId"/>
+        <result column="seckill_start_time" property="seckillStartTime"/>
+        <result column="seckill_end_time" property="seckillEndTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="findAllActiveProducts" resultMap="ProductResultMap">
+        SELECT
+            product_id,
+            product_name,
+            description,
+            price,
+            seckill_price,
+            status,
+            activity_id,
+            seckill_start_time,
+            seckill_end_time,
+            create_time,
+            update_time
+        FROM products
+        WHERE status = 1
+        ORDER BY product_id ASC
+    </select>
+
+    <select id="findById" resultMap="ProductResultMap">
+        SELECT
+            product_id,
+            product_name,
+            description,
+            price,
+            seckill_price,
+            status,
+            activity_id,
+            seckill_start_time,
+            seckill_end_time,
+            create_time,
+            update_time
+        FROM products
+        WHERE product_id = #{productId}
+        LIMIT 1
+    </select>
+
+    <update id="updateById" parameterType="com.flashsale.productservice.domain.Product">
+        UPDATE products
+        SET
+            product_name = #{productName},
+            description = #{description},
+            price = #{price},
+            seckill_price = #{seckillPrice},
+            status = #{status},
+            activity_id = #{activityId},
+            seckill_start_time = #{seckillStartTime},
+            seckill_end_time = #{seckillEndTime},
+            update_time = CURRENT_TIMESTAMP
+        WHERE product_id = #{productId}
+    </update>
+</mapper>

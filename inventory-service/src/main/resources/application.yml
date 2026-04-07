@@ -1,0 +1,63 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: inventory-service
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:inventory_db}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      initialization-fail-timeout: -1
+      maximum-pool-size: 5
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP:inventory-service-stock}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.flashsale.common.mq
+        spring.json.value.default.type: com.flashsale.common.mq.StockConfirmCommand
+    listener:
+      ack-mode: record
+  sql:
+    init:
+      mode: never
+
+mybatis:
+  mapper-locations: classpath:/mappers/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  inventory:
+    stock-key-prefix: ${SECKILL_STOCK_KEY_PREFIX:seckill:stock:}
+    user-limit-key-prefix: ${SECKILL_USER_LIMIT_KEY_PREFIX:seckill:limit:}
+    purchase-limit: ${SECKILL_PURCHASE_LIMIT:1}
+    stock-cache-ttl-hours: ${SECKILL_STOCK_CACHE_TTL_HOURS:24}
+    stock-confirm-topic: ${STOCK_CONFIRM_TOPIC:stock-confirm-topic}
+    stock-confirm-dlt-topic: ${STOCK_CONFIRM_DLT_TOPIC:stock-confirm-dlt}
+    stock-result-topic: ${STOCK_RESULT_TOPIC:stock-result-topic}
+    topic-partitions: ${KAFKA_TOPIC_PARTITIONS:3}
+    topic-replicas: ${KAFKA_TOPIC_REPLICAS:1}
+    consumer-concurrency: ${INVENTORY_CONSUMER_CONCURRENCY:1}
+    retry-max-attempts: ${INVENTORY_CONSUMER_RETRY_MAX_ATTEMPTS:3}
+    retry-backoff-ms: ${INVENTORY_CONSUMER_RETRY_BACKOFF_MS:1000}
+    result-retry-batch-size: ${INVENTORY_RESULT_RETRY_BATCH_SIZE:20}
+    result-retry-delay-ms: ${INVENTORY_RESULT_RETRY_DELAY_MS:10000}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高并发读演示</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="page">
+    <section class="hero">
+        <p class="eyebrow">High Concurrency Read Demo</p>
+        <h1>商品详情高并发读取演示</h1>
+        <p class="subtitle">静态页面由 Nginx 直接返回，动态商品接口通过 Nginx 负载均衡到多个后端实例。</p>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>商品列表</h2>
+            <button id="refreshProducts" class="primary-btn">刷新列表</button>
+        </div>
+        <div id="productList" class="product-grid"></div>
+    </section>
+
+    <section class="panel detail-panel">
+        <div class="panel-header">
+            <h2>商品详情</h2>
+            <div class="button-group">
+                <button id="loadDetail" class="primary-btn">读取详情</button>
+                <button id="clearCache" class="secondary-btn">清理缓存</button>
+            </div>
+        </div>
+        <div id="productDetail" class="detail-card empty-state">请选择一个商品后读取详情。</div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>实例统计</h2>
+            <button id="loadStats" class="primary-btn">查看实例统计</button>
+        </div>
+        <div id="instanceStats" class="stats-box empty-state">点击按钮查看各实例累计处理的请求数。</div>
+    </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

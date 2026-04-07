@@ -1,0 +1,50 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: product-service
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+  sql:
+    init:
+      mode: never
+
+app:
+  instance-id: ${APP_INSTANCE_ID:${spring.application.name}:${server.port}}
+  datasource:
+    master:
+      url: jdbc:mysql://${MYSQL_MASTER_HOST:${MYSQL_HOST:localhost}}:${MYSQL_MASTER_PORT:${MYSQL_PORT:3306}}/${MYSQL_MASTER_DB:${MYSQL_DB:flash_sale_system}}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      username: ${MYSQL_MASTER_USERNAME:${MYSQL_USERNAME:root}}
+      password: ${MYSQL_MASTER_PASSWORD:${MYSQL_PASSWORD:root}}
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      hikari:
+        maximum-pool-size: ${MYSQL_MASTER_POOL_SIZE:5}
+        minimum-idle: ${MYSQL_MASTER_MIN_IDLE:1}
+        pool-name: product-master-pool
+        initialization-fail-timeout: -1
+    slave:
+      url: jdbc:mysql://${MYSQL_SLAVE_HOST:${MYSQL_HOST:localhost}}:${MYSQL_SLAVE_PORT:${MYSQL_PORT:3306}}/${MYSQL_SLAVE_DB:${MYSQL_DB:flash_sale_system}}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      username: ${MYSQL_SLAVE_USERNAME:${MYSQL_USERNAME:root}}
+      password: ${MYSQL_SLAVE_PASSWORD:${MYSQL_PASSWORD:root}}
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      hikari:
+        maximum-pool-size: ${MYSQL_SLAVE_POOL_SIZE:5}
+        minimum-idle: ${MYSQL_SLAVE_MIN_IDLE:1}
+        pool-name: product-slave-pool
+        initialization-fail-timeout: -1
+  cache:
+    product-ttl-seconds: ${PRODUCT_CACHE_TTL_SECONDS:300}
+    null-ttl-seconds: ${PRODUCT_CACHE_NULL_TTL_SECONDS:60}
+    ttl-jitter-seconds: ${PRODUCT_CACHE_TTL_JITTER_SECONDS:120}
+    lock-ttl-seconds: ${PRODUCT_CACHE_LOCK_TTL_SECONDS:10}
+    warmup-enabled: ${PRODUCT_CACHE_WARMUP_ENABLED:true}
+    warmup-limit: ${PRODUCT_CACHE_WARMUP_LIMIT:10}
+
+mybatis:
+  mapper-locations: classpath:/mappers/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true

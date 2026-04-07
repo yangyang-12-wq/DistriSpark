@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.flashsale.inventoryservice.mapper.InventoryMapper">
+
+    <resultMap id="inventoryResultMap" type="com.flashsale.inventoryservice.domain.Inventory">
+        <id property="inventoryId" column="inventory_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="totalStock" column="total_stock"/>
+        <result property="availableStock" column="available_stock"/>
+        <result property="lockedStock" column="locked_stock"/>
+        <result property="version" column="version"/>
+    </resultMap>
+
+    <select id="findByProductId" resultMap="inventoryResultMap">
+        SELECT
+            inventory_id,
+            product_id,
+            total_stock,
+            available_stock,
+            locked_stock,
+            version
+        FROM inventories
+        WHERE product_id = #{productId}
+        LIMIT 1
+    </select>
+
+    <update id="deductAvailableStock">
+        UPDATE inventories
+        SET
+            available_stock = available_stock - #{quantity},
+            version = version + 1,
+            update_time = NOW()
+        WHERE product_id = #{productId}
+          AND available_stock >= #{quantity}
+    </update>
+</mapper>

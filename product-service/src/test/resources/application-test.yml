@@ -1,0 +1,38 @@
+server:
+  port: 0
+
+spring:
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6399
+      timeout: 100ms
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-test.sql
+
+app:
+  instance-id: product-service-test
+  datasource:
+    master:
+      url: jdbc:h2:mem:product_service_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+      username: sa
+      password:
+      driver-class-name: org.h2.Driver
+      hikari:
+        pool-name: product-master-test-pool
+    slave:
+      url: jdbc:h2:mem:product_service_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+      username: sa
+      password:
+      driver-class-name: org.h2.Driver
+      hikari:
+        pool-name: product-slave-test-pool
+  cache:
+    warmup-enabled: false
+
+mybatis:
+  mapper-locations: classpath:/mappers/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true

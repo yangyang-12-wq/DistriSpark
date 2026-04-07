@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.flashsale.inventoryservice.mapper.StockReservationMapper">
+
+    <resultMap id="stockReservationResultMap" type="com.flashsale.inventoryservice.domain.StockReservation">
+        <id property="reservationId" column="reservation_id"/>
+        <result property="orderId" column="order_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="activityId" column="activity_id"/>
+        <result property="quantity" column="quantity"/>
+        <result property="reservationStatus" column="reservation_status"/>
+        <result property="eventStatus" column="event_status"/>
+        <result property="failureReason" column="failure_reason"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.flashsale.inventoryservice.domain.StockReservation">
+        INSERT INTO stock_reservations (
+            order_id,
+            user_id,
+            product_id,
+            activity_id,
+            quantity,
+            reservation_status,
+            event_status,
+            failure_reason,
+            create_time,
+            update_time
+        ) VALUES (
+            #{orderId},
+            #{userId},
+            #{productId},
+            #{activityId},
+            #{quantity},
+            #{reservationStatus},
+            #{eventStatus},
+            #{failureReason},
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+    <select id="findByOrderId" resultMap="stockReservationResultMap">
+        SELECT
+            reservation_id,
+            order_id,
+            user_id,
+            product_id,
+            activity_id,
+            quantity,
+            reservation_status,
+            event_status,
+            failure_reason,
+            create_time,
+            update_time
+        FROM stock_reservations
+        WHERE order_id = #{orderId}
+        LIMIT 1
+    </select>
+
+    <update id="updateStatus">
+        UPDATE stock_reservations
+        SET
+            reservation_status = #{reservationStatus},
+            event_status = #{eventStatus},
+            failure_reason = #{failureReason},
+            update_time = NOW()
+        WHERE order_id = #{orderId}
+    </update>
+
+    <update id="markEventSent">
+        UPDATE stock_reservations
+        SET
+            event_status = 'SENT',
+            update_time = NOW()
+        WHERE order_id = #{orderId}
+    </update>
+
+    <select id="findPendingResultEvents" resultMap="stockReservationResultMap">
+        SELECT
+            reservation_id,
+            order_id,
+            user_id,
+            product_id,
+            activity_id,
+            quantity,
+            reservation_status,
+            event_status,
+            failure_reason,
+            create_time,
+            update_time
+        FROM stock_reservations
+        WHERE event_status = 'PENDING'
+        ORDER BY update_time ASC
+        LIMIT #{limit}
+    </select>
+</mapper>
