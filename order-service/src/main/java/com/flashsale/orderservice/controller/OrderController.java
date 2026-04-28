@@ -1,5 +1,7 @@
 package com.flashsale.orderservice.controller;
 
+import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.flashsale.common.response.ApiResponse;
 import com.flashsale.orderservice.dto.request.PayOrderRequest;
 import com.flashsale.orderservice.dto.request.SeckillOrderRequest;
@@ -32,8 +34,17 @@ public class OrderController {
     }
 
     @PostMapping("/seckill")
+    @SentinelResource(value = "submitSeckillOrder", blockHandler = "submitSeckillOrderBlocked", fallback = "submitSeckillOrderFallback")
     public ApiResponse<SeckillSubmitResponse> submitSeckillOrder(@Valid @RequestBody SeckillOrderRequest request) {
         return ApiResponse.success(orderService.submitSeckillOrder(request));
+    }
+
+    public ApiResponse<SeckillSubmitResponse> submitSeckillOrderBlocked(SeckillOrderRequest request, BlockException ex) {
+        return ApiResponse.error(429, "submit order is rate limited");
+    }
+
+    public ApiResponse<SeckillSubmitResponse> submitSeckillOrderFallback(SeckillOrderRequest request, Throwable ex) {
+        return ApiResponse.error(503, "submit order fallback");
     }
 
     @PostMapping("/{orderId}/pay")

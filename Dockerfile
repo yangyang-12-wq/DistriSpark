@@ -9,6 +9,7 @@ COPY .mvn .mvn
 COPY pom.xml .
 COPY common/pom.xml common/pom.xml
 COPY user-service/pom.xml user-service/pom.xml
+COPY gateway-service/pom.xml gateway-service/pom.xml
 COPY product-service/pom.xml product-service/pom.xml
 COPY inventory-service/pom.xml inventory-service/pom.xml
 COPY order-service/pom.xml order-service/pom.xml
@@ -18,6 +19,7 @@ RUN chmod +x mvnw
 
 COPY common/src common/src
 COPY user-service/src user-service/src
+COPY gateway-service/src gateway-service/src
 COPY product-service/src product-service/src
 COPY inventory-service/src inventory-service/src
 COPY order-service/src order-service/src

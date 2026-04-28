@@ -1,5 +1,7 @@
 package com.flashsale.productservice.controller;
 
+import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.flashsale.common.response.ApiResponse;
 import com.flashsale.productservice.dto.request.UpdateProductRequest;
 import com.flashsale.productservice.dto.response.CacheOperationResponse;
@@ -32,6 +34,7 @@ public class ProductController {
     }
 
     @GetMapping
+    @SentinelResource(value = "productList", blockHandler = "listProductsBlocked", fallback = "listProductsFallback")
     public ApiResponse<List<ProductSummaryResponse>> listProducts() {
         return ApiResponse.success(productService.listProducts());
     }
@@ -42,9 +45,26 @@ public class ProductController {
     }
 
     @GetMapping("/{productId}")
+    @SentinelResource(value = "productDetail", blockHandler = "getProductDetailBlocked", fallback = "getProductDetailFallback")
     public ApiResponse<ProductDetailResponse> getProductDetail(
             @PathVariable @Positive(message = "productId must be greater than 0") Long productId) {
         return ApiResponse.success(productService.getProductDetail(productId));
+    }
+
+    public ApiResponse<List<ProductSummaryResponse>> listProductsBlocked(BlockException ex) {
+        return ApiResponse.error(429, "product list is rate limited");
+    }
+
+    public ApiResponse<List<ProductSummaryResponse>> listProductsFallback(Throwable ex) {
+        return ApiResponse.error(503, "product list fallback");
+    }
+
+    public ApiResponse<ProductDetailResponse> getProductDetailBlocked(Long productId, BlockException ex) {
+        return ApiResponse.error(429, "product detail is rate limited");
+    }
+
+    public ApiResponse<ProductDetailResponse> getProductDetailFallback(Long productId, Throwable ex) {
+        return ApiResponse.error(503, "product detail fallback");
     }
 
     @PutMapping("/{productId}")

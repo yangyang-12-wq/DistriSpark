@@ -5,6 +5,7 @@ Minimal multi-module Spring Boot flash-sale system for coursework verification.
 ## Modules
 
 - `product-service`: product query service and cache demo
+- `gateway-service`: Spring Cloud Gateway, Nacos discovery routing, Sentinel gateway flow control
 - `inventory-service`: Redis seckill pre-deduction, purchase limit, stock reservation, stock confirmation
 - `order-service`: order creation, stock result consumption, payment result consumption
 - `payment-service`: simulated payment acceptance, payment result event publishing
@@ -59,6 +60,7 @@ docker compose up -d mysql redis zookeeper kafka
 .\mvnw.cmd -pl inventory-service spring-boot:run
 .\mvnw.cmd -pl payment-service spring-boot:run
 .\mvnw.cmd -pl order-service spring-boot:run
+.\mvnw.cmd -pl gateway-service spring-boot:run
 ```
 
 Or run everything with Docker:
@@ -71,7 +73,9 @@ docker compose up --build -d
 
 Product:
 
-- `GET /api/products/1`
+- `GET http://localhost:8080/api/products/1`
+- `GET http://localhost:8080/api/products/stats/instance`
+- `GET http://localhost:8080/api/products/config/nacos`
 
 Inventory:
 
@@ -80,15 +84,67 @@ Inventory:
 
 Order:
 
-- `POST /api/orders/seckill`
-- `GET /api/orders/{orderId}`
-- `GET /api/orders?userId=1`
-- `POST /api/orders/{orderId}/pay`
+- `POST http://localhost:8080/api/orders/seckill`
+- `GET http://localhost:8080/api/orders/{orderId}`
+- `GET http://localhost:8080/api/orders?userId=1`
+- `POST http://localhost:8080/api/orders/{orderId}/pay`
+- `GET http://localhost:8080/api/orders/config/nacos`
 
 Payment:
 
-- `POST /api/payments`
-- `GET /api/payments/orders/{orderId}`
+- `POST http://localhost:8080/api/payments`
+- `GET http://localhost:8080/api/payments/orders/{orderId}`
+
+## Nacos, Gateway and Sentinel
+
+Start the full stack:
+
+```powershell
+docker compose up --build -d
+```
+
+Nacos console:
+
+```text
+http://localhost:8848/nacos
+```
+
+Gateway address:
+
+```text
+http://localhost:8080
+```
+
+Dynamic route verification:
+
+```powershell
+curl http://localhost:8080/api/products/1
+curl http://localhost:8080/api/products/stats/instance
+```
+
+Nacos dynamic config verification:
+
+```powershell
+curl http://localhost:8080/api/products/config/nacos
+curl http://localhost:8080/api/orders/config/nacos
+```
+
+Create or update the Nacos YAML config shown in `docs/nacos-config-samples.md`, then repeat the curl command to verify refreshed values.
+
+Sentinel flow control is configured in code for:
+
+- Gateway route `product-service`: `app.gateway.flow.product-count`, default 20 QPS
+- Gateway route `order-service`: `app.gateway.flow.order-count`, default 10 QPS
+- Product resource `productDetail`: `app.sentinel.product-detail-qps`, default 5 QPS
+- Order resource `submitSeckillOrder`: `app.sentinel.submit-order-qps`, default 3 QPS
+
+JMeter pressure test plan:
+
+```powershell
+jmeter -n -t docs/jmeter-gateway-sentinel.jmx -l docs/jmeter-gateway-sentinel-results.jtl
+```
+
+Under pressure, successful responses and `429` flow-control responses indicate that gateway/service rate limiting is taking effect.
 
 ## Verification Steps
 

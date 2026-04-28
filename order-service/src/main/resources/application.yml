@@ -4,6 +4,21 @@ server:
 spring:
   application:
     name: order-service
+  config:
+    import: optional:nacos:${spring.application.name}.yml?group=DEFAULT_GROUP
+  cloud:
+    nacos:
+      server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        file-extension: yml
+        refresh-enabled: true
+    sentinel:
+      eager: true
+      transport:
+        dashboard: ${SENTINEL_DASHBOARD:localhost:8858}
   datasource:
     url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:order_db}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     username: ${MYSQL_USERNAME:root}
@@ -37,6 +52,10 @@ mybatis:
     map-underscore-to-camel-case: true
 
 app:
+  nacos:
+    dynamic-message: ${ORDER_DYNAMIC_MESSAGE:order-local-message}
+  sentinel:
+    submit-order-qps: ${SUBMIT_ORDER_QPS:3}
   order:
     product-service-base-url: ${PRODUCT_SERVICE_BASE_URL:http://localhost:8082}
     inventory-service-base-url: ${INVENTORY_SERVICE_BASE_URL:http://localhost:8083}

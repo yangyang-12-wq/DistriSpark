@@ -58,6 +58,24 @@ services:
     ports:
       - "9092:9092"
 
+  nacos:
+    image: nacos/nacos-server:v2.4.3
+    container_name: flash-sale-nacos
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "false"
+      JVM_XMS: 256m
+      JVM_XMX: 512m
+      JVM_XMN: 128m
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8848/nacos/v1/console/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
   product-service-1:
     image: flash-sale-product-service:latest
     build:
@@ -76,10 +94,13 @@ services:
       MYSQL_PASSWORD: root
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      NACOS_SERVER_ADDR: nacos:8848
     depends_on:
       mysql:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      nacos:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8081/api/health || exit 1"]
@@ -103,10 +124,13 @@ services:
       MYSQL_PASSWORD: root
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      NACOS_SERVER_ADDR: nacos:8848
     depends_on:
       mysql:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      nacos:
         condition: service_healthy
       product-service-1:
         condition: service_started
@@ -135,6 +159,7 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      NACOS_SERVER_ADDR: nacos:8848
     depends_on:
       mysql:
         condition: service_healthy
@@ -142,6 +167,8 @@ services:
         condition: service_healthy
       kafka:
         condition: service_started
+      nacos:
+        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8083/api/health || exit 1"]
       interval: 10s
@@ -165,11 +192,14 @@ services:
       MYSQL_USERNAME: root
       MYSQL_PASSWORD: root
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      NACOS_SERVER_ADDR: nacos:8848
     depends_on:
       mysql:
         condition: service_healthy
       kafka:
         condition: service_started
+      nacos:
+        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8085/api/health || exit 1"]
       interval: 10s
@@ -196,11 +226,14 @@ services:
       PRODUCT_SERVICE_BASE_URL: http://product-service-1:8081
       INVENTORY_SERVICE_BASE_URL: http://inventory-service:8083
       PAYMENT_SERVICE_BASE_URL: http://payment-service:8085
+      NACOS_SERVER_ADDR: nacos:8848
     depends_on:
       mysql:
         condition: service_healthy
       kafka:
         condition: service_started
+      nacos:
+        condition: service_healthy
       product-service-1:
         condition: service_healthy
       inventory-service:
@@ -214,6 +247,35 @@ services:
       retries: 10
     ports:
       - "8084:8084"
+
+  gateway-service:
+    image: flash-sale-gateway-service:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: gateway-service
+    container_name: gateway-service
+    environment:
+      GATEWAY_PORT: 8080
+      NACOS_SERVER_ADDR: nacos:8848
+      GATEWAY_PRODUCT_QPS: 20
+      GATEWAY_ORDER_QPS: 10
+    depends_on:
+      nacos:
+        condition: service_healthy
+      product-service-1:
+        condition: service_healthy
+      product-service-2:
+        condition: service_healthy
+      inventory-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
 
   nginx:
     image: nginx:1.27-alpine

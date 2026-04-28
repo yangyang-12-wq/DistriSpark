@@ -4,6 +4,21 @@ server:
 spring:
   application:
     name: product-service
+  config:
+    import: optional:nacos:${spring.application.name}.yml?group=DEFAULT_GROUP
+  cloud:
+    nacos:
+      server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        file-extension: yml
+        refresh-enabled: true
+    sentinel:
+      eager: true
+      transport:
+        dashboard: ${SENTINEL_DASHBOARD:localhost:8858}
   data:
     redis:
       host: ${REDIS_HOST:localhost}
@@ -15,6 +30,11 @@ spring:
 
 app:
   instance-id: ${APP_INSTANCE_ID:${spring.application.name}:${server.port}}
+  nacos:
+    dynamic-message: ${PRODUCT_DYNAMIC_MESSAGE:product-local-message}
+  sentinel:
+    product-detail-qps: ${PRODUCT_DETAIL_QPS:5}
+    product-list-qps: ${PRODUCT_LIST_QPS:10}
   datasource:
     master:
       url: jdbc:mysql://${MYSQL_MASTER_HOST:${MYSQL_HOST:localhost}}:${MYSQL_MASTER_PORT:${MYSQL_PORT:3306}}/${MYSQL_MASTER_DB:${MYSQL_DB:flash_sale_system}}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
